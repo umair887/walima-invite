@@ -818,6 +818,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Walima Invitation — Umair Tanveer &amp; Eman Batool</title>
+  <meta property="og:title" content="Walima Invitation — Umair Tanveer & Eman Batool" />
+  <meta property="og:description" content="Monday, 11th January, 2027 • Fort Event, Main Boulevard Gulshan-e-Ravi, Lahore" />
+  <meta property="og:image" content="https://umair887.github.io/walima-invite/thumbnail.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://umair887.github.io/walima-invite/" />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Amiri (Arabic), Cinzel Decorative & Cormorant Garamond & Playfair Display (Regal Serifs), Plus Jakarta Sans (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1035,6 +1043,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <!-- ===================================================================== -->
   <!-- 1. INTERACTIVE MUGHAL PALACE GATE & EMBOSSED WAX SEAL ('U & E')       -->
   <!-- ===================================================================== -->
+  <audio id="weddingAudio" src="music.mp3" loop preload="auto"></audio>
   <div id="palace-gate-overlay" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
     <!-- Left Palace Door -->
     <div class="palace-door-left absolute inset-y-0 left-0 w-1/2 imperial-emerald-bg border-r border-champagne-gold/45 flex items-center justify-end pr-2 sm:pr-6">
@@ -1959,30 +1968,34 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       sequencerTimer = setInterval(playSequencerStep, track.tempoMs);
     }
 
-    function toggleAmbientAudio(forceStart = false) {
-      const label = document.getElementById('audio-label');
-      initWeddingAudioGraph();
+    const weddingAudio = document.getElementById('weddingAudio');
 
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+function startMusic() {
+  if (!weddingAudio) return;
+  weddingAudio.volume = 0.7;
+  weddingAudio.play().catch(() => {
+    // Autoplay can be blocked until a direct user tap occurs
+  });
+}
 
-      if (forceStart || !isPlayingAudio) {
-        masterBus.gain.cancelScheduledValues(audioCtx.currentTime);
-        masterBus.gain.setValueAtTime(Math.max(masterBus.gain.value, 0.001), audioCtx.currentTime);
-        masterBus.gain.exponentialRampToValueAtTime(0.68, audioCtx.currentTime + 1.2);
-        isPlayingAudio = true;
-        label.textContent = 'Pause Music';
-        startSequencerLoop();
-      } else {
-        isPlayingAudio = false;
-        label.textContent = 'Play Wedding Music';
-        if (sequencerTimer) {
-          clearInterval(sequencerTimer);
-          sequencerTimer = null;
-        }
-      }
-    }
+function toggleMusic() {
+  if (!weddingAudio) return;
+  if (weddingAudio.paused) {
+    weddingAudio.volume = 0.7;
+    weddingAudio.play().catch(() => {});
+  } else {
+    weddingAudio.pause();
+  }
+}
+
+// Optional aliases in case your wax seal or mute button uses another name
+function startAmbientAudio() {
+  startMusic();
+}
+
+function toggleAudio() {
+  toggleMusic();
+}
 
     document.getElementById('audio-toggle-btn').addEventListener('click', () => {
       toggleAmbientAudio(false);
