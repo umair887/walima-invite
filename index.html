@@ -1998,19 +1998,17 @@ function toggleAudio() {
 }
 
     document.getElementById('audio-toggle-btn').addEventListener('click', () => {
-      toggleAmbientAudio(false);
-    });
+  toggleMusic();
+});
 
-    document.getElementById('track-switch-btn').addEventListener('click', () => {
-      activeTrackIndex = (activeTrackIndex + 1) % weddingTracks.length;
-      document.getElementById('track-name-label').textContent = weddingTracks[activeTrackIndex].name;
-      stepIndex = 0;
-      if (isPlayingAudio) {
-        startSequencerLoop();
-      } else {
-        toggleAmbientAudio(true);
-      }
-    });
+document.getElementById('track-switch-btn').addEventListener('click', () => {
+  const label = document.getElementById('track-name-label');
+  if (label) label.textContent = 'A Thousand Years';
+  if (!weddingAudio) return;
+  weddingAudio.currentTime = 0;
+  weddingAudio.volume = 0.7;
+  weddingAudio.play().catch(() => {});
+});
 
     // -----------------------------------------------------------------------
     // 3. PALACE DOUBLE DOOR OPENING ANIMATION
