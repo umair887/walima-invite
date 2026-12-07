@@ -1043,7 +1043,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   <!-- ===================================================================== -->
   <!-- 1. INTERACTIVE MUGHAL PALACE GATE & EMBOSSED WAX SEAL ('U & E')       -->
   <!-- ===================================================================== -->
-  <audio id="weddingAudio" src="music.mp3" loop preload="auto"></audio>
   <div id="palace-gate-overlay" class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
     <!-- Left Palace Door -->
     <div class="palace-door-left absolute inset-y-0 left-0 w-1/2 imperial-emerald-bg border-r border-champagne-gold/45 flex items-center justify-end pr-2 sm:pr-6">
@@ -1968,52 +1967,45 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       sequencerTimer = setInterval(playSequencerStep, track.tempoMs);
     }
 
-    const weddingAudio = document.getElementById('weddingAudio');
-const audioLabel = document.getElementById('audio-label');
+    function toggleAmbientAudio(forceStart = false) {
+      const label = document.getElementById('audio-label');
+      initWeddingAudioGraph();
 
-function syncAudioLabel() {
-  if (!audioLabel || !weddingAudio) return;
-  audioLabel.textContent = weddingAudio.paused ? 'Play Music' : 'Pause Music';
-}
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
 
-function startMusic() {
-  if (!weddingAudio) return;
-  weddingAudio.volume = 0.7;
-  weddingAudio.play()
-    .then(() => syncAudioLabel())
-    .catch(() => syncAudioLabel());
-}
+      if (forceStart || !isPlayingAudio) {
+        masterBus.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterBus.gain.setValueAtTime(Math.max(masterBus.gain.value, 0.001), audioCtx.currentTime);
+        masterBus.gain.exponentialRampToValueAtTime(0.68, audioCtx.currentTime + 1.2);
+        isPlayingAudio = true;
+        label.textContent = 'Pause Music';
+        startSequencerLoop();
+      } else {
+        isPlayingAudio = false;
+        label.textContent = 'Play Wedding Music';
+        if (sequencerTimer) {
+          clearInterval(sequencerTimer);
+          sequencerTimer = null;
+        }
+      }
+    }
 
-function toggleMusic() {
-  if (!weddingAudio) return;
-  if (weddingAudio.paused) {
-    weddingAudio.volume = 0.7;
-    weddingAudio.play()
-      .then(() => syncAudioLabel())
-      .catch(() => syncAudioLabel());
-  } else {
-    weddingAudio.pause();
-    syncAudioLabel();
-  }
-}
+    document.getElementById('audio-toggle-btn').addEventListener('click', () => {
+      toggleAmbientAudio(false);
+    });
 
-function startAmbientAudio() {
-  startMusic();
-}
-
-function toggleAudio() {
-  toggleMusic();
-}
-
-document.getElementById('audio-toggle-btn').addEventListener('click', () => {
-  toggleMusic();
-});
-
-document.getElementById('track-switch-btn').addEventListener('click', () => {
-  const label = document.getElementById('track-name-label');
-  if (label) label.textContent = 'A Thousand Years';
-  startMusic();
-});
+    document.getElementById('track-switch-btn').addEventListener('click', () => {
+      activeTrackIndex = (activeTrackIndex + 1) % weddingTracks.length;
+      document.getElementById('track-name-label').textContent = weddingTracks[activeTrackIndex].name;
+      stepIndex = 0;
+      if (isPlayingAudio) {
+        startSequencerLoop();
+      } else {
+        toggleAmbientAudio(true);
+      }
+    });
 
     // -----------------------------------------------------------------------
     // 3. PALACE DOUBLE DOOR OPENING ANIMATION
@@ -2022,12 +2014,16 @@ document.getElementById('track-switch-btn').addEventListener('click', () => {
     const openPalaceBtn = document.getElementById('open-palace-btn');
 
     openPalaceBtn.addEventListener('click', () => {
-  palaceOverlay.classList.add('opening');
-  startMusic();
-  setTimeout(() => {
-    palaceOverlay.classList.add('opened');
-  }, 1050);
-});
+      palaceOverlay.classList.add('opening');
+      try {
+        toggleAmbientAudio(true);
+      } catch (e) {
+        // Fallback if browser restricts audio
+      }
+      setTimeout(() => {
+        palaceOverlay.classList.add('opened');
+      }, 1050);
+    });
 
     // -----------------------------------------------------------------------
     // 4. LIVE COUNTDOWN TIMER TO MONDAY, 11TH JANUARY 2027 AT 06:00 PM PKT
